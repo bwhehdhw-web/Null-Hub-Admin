@@ -1,0 +1,186 @@
+-- Null Hub GUI (Minimize Removes Blur)
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.Name = "NullHub"
+gui.ResetOnSpawn = false
+
+-- Blur Effect
+local blur = Instance.new("BlurEffect")
+blur.Size = 0
+blur.Parent = Lighting
+
+-- Main Frame
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 260, 0, 240)
+frame.Position = UDim2.new(0.5, -130, 1, 200)
+frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+frame.BorderSizePixel = 0
+local corner = Instance.new("UICorner", frame)
+corner.CornerRadius = UDim.new(0, 10)
+
+-- Top Bar
+local top = Instance.new("Frame", frame)
+top.Size = UDim2.new(1, 0, 0, 30)
+top.BackgroundColor3 = Color3.fromRGB(30,30,30)
+top.BorderSizePixel = 0
+local topCorner = Instance.new("UICorner", top)
+topCorner.CornerRadius = UDim.new(0, 10)
+
+-- Title
+local title = Instance.new("TextLabel", top)
+title.Size = UDim2.new(0.6, 0, 1, 0)
+title.Position = UDim2.new(0, 10, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "Null Hub"
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 14
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Close Button
+local close = Instance.new("TextButton", top)
+close.Size = UDim2.new(0, 25, 0, 25)
+close.Position = UDim2.new(1, -30, 0.5, -12)
+close.Text = "X"
+close.BackgroundColor3 = Color3.fromRGB(200,60,60)
+close.TextColor3 = Color3.new(1,1,1)
+close.Font = Enum.Font.GothamBold
+close.TextSize = 14
+Instance.new("UICorner", close)
+
+-- Minimize Button
+local mini = Instance.new("TextButton", top)
+mini.Size = UDim2.new(0, 25, 0, 25)
+mini.Position = UDim2.new(1, -60, 0.5, -12)
+mini.Text = "-"
+mini.BackgroundColor3 = Color3.fromRGB(80,80,80)
+mini.TextColor3 = Color3.new(1,1,1)
+mini.Font = Enum.Font.GothamBold
+mini.TextSize = 14
+Instance.new("UICorner", mini)
+
+-- Content Area
+local container = Instance.new("Frame", frame)
+container.Size = UDim2.new(1, 0, 1, -30)
+container.Position = UDim2.new(0, 0, 0, 30)
+container.BackgroundTransparency = 1
+
+-- Buttons
+local function createButton(text, y)
+	local btn = Instance.new("TextButton", container)
+	btn.Size = UDim2.new(0.8, 0, 0, 40)
+	btn.Position = UDim2.new(0.1, 0, 0, y)
+	btn.Text = text
+	btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.Font = Enum.Font.Gotham
+	btn.TextSize = 14
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0,6)
+	
+	btn.MouseEnter:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(60,60,60)}):Play()
+	end)
+	btn.MouseLeave:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(40,40,40)}):Play()
+	end)
+end
+
+createButton("Button 1", 10)
+createButton("Button 2", 60)
+createButton("Button 3", 110)
+createButton("Button 4", 160)
+
+-- Dragging
+local dragging, dragInput, startPos, startFramePos
+top.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		startPos = input.Position
+		startFramePos = frame.Position
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+top.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement then
+		dragInput = input
+	end
+end)
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		local delta = input.Position - startPos
+		frame.Position = UDim2.new(
+			startFramePos.X.Scale,
+			startFramePos.X.Offset + delta.X,
+			startFramePos.Y.Scale,
+			startFramePos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+-- Minimized Circle
+local circle = Instance.new("TextButton", gui)
+circle.Size = UDim2.new(0, 50, 0, 50)
+circle.Position = UDim2.new(1, -60, 0, 10)
+circle.Text = "N"
+circle.BackgroundColor3 = Color3.fromRGB(30,30,30)
+circle.TextColor3 = Color3.new(1,1,1)
+circle.Font = Enum.Font.GothamBold
+circle.TextSize = 20
+circle.Visible = false
+Instance.new("UICorner", circle).CornerRadius = UDim.new(0.5, 0)
+
+-- Slide In + Blur Animation
+TweenService:Create(frame, TweenInfo.new(0.5, Enum.EasingStyle.Quad), {Position = UDim2.new(0.5, -130, 0.5, -120)}):Play()
+TweenService:Create(blur, TweenInfo.new(0.5), {Size = 15}):Play()
+
+-- Close
+close.MouseButton1Click:Connect(function()
+	TweenService:Create(frame, TweenInfo.new(0.4), {Position = UDim2.new(0.5, -130, 1, 200)}):Play()
+	TweenService:Create(blur, TweenInfo.new(0.4), {Size = 0}):Play()
+	wait(0.4)
+	gui:Destroy()
+end)
+
+-- Minimize
+local minimized = false
+mini.MouseButton1Click:Connect(function()
+	if not minimized then
+		minimized = true
+		-- Shrink frame
+		TweenService:Create(frame, TweenInfo.new(0.3), {
+			Size = UDim2.new(0,50,0,50),
+			Position = UDim2.new(1, -60, 0, 10)
+		}):Play()
+		wait(0.3)
+		frame.Visible = false
+		circle.Visible = true
+		-- Remove blur
+		TweenService:Create(blur, TweenInfo.new(0.3), {Size = 0}):Play()
+	else
+		minimized = false
+		-- Restore blur
+		TweenService:Create(blur, TweenInfo.new(0.3), {Size = 15}):Play()
+		frame.Visible = true
+		circle.Visible = false
+		TweenService:Create(frame, TweenInfo.new(0.3), {Size = UDim2.new(0,260,0,240), Position = UDim2.new(0.5,-130,0.5,-120)}):Play()
+	end
+end)
+
+-- Restore from Circle
+circle.MouseButton1Click:Connect(function()
+	minimized = false
+	TweenService:Create(blur, TweenInfo.new(0.3), {Size = 15}):Play()
+	frame.Visible = true
+	circle.Visible = false
+	TweenService:Create(frame, TweenInfo.new(0.3), {Size = UDim2.new(0,260,0,240), Position = UDim2.new(0.5,-130,0.5,-120)}):Play()
+end)
